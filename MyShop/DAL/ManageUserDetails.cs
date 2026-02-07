@@ -1,0 +1,196 @@
+﻿using MyShop.Models;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Web;
+using System.Web.UI.WebControls;
+
+namespace MyShop.DAL
+{
+    public class ManageUserDetails
+    {
+        private static readonly string _dbConnection = ConfigurationManager.ConnectionStrings["SqlConnectionString"].ConnectionString;
+
+        public ManageUserDetails(string dbConnection)
+        {
+             //dbConnection = ConfigurationManager.ConnectionStrings["SqlConnectionString"].ConnectionString;
+             //_dbConnection = dbConnection;
+        }
+
+        public static int RegisterUserDetails(User objUser)
+        {
+            int retVal = 0;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_USER_REGISTRATION", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Input parameters
+                    cmd.Parameters.AddWithValue("@Username", objUser.Username);
+                    cmd.Parameters.AddWithValue("@EmailId", string.IsNullOrEmpty(objUser.EmailId) ? (object)DBNull.Value : objUser.EmailId);
+                    cmd.Parameters.AddWithValue("@Password", objUser.Password);
+
+                    // Output parameter
+                    SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    cmd.Parameters.Add(outputParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    // Read output value
+                    retVal = Convert.ToInt32(outputParam.Value);
+                }
+            }
+
+            return retVal;
+        }
+
+        public static int CheckUserCredientials(User objUser)
+        {
+            int result = 0;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_CHECK_USER_CREDIENTIALS", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Input parameters
+                    cmd.Parameters.AddWithValue("@Username", objUser.Username);
+                    cmd.Parameters.AddWithValue("@Password", objUser.Password);
+
+                    // Output parameter
+                    SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    cmd.Parameters.Add(outputParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    result = Convert.ToInt32(outputParam.Value);
+                }
+            }
+
+            return result; // 1 = success, 0 = fail
+        }
+
+        public static string CheckUserRole(User objUser)
+        {
+            string roleName = null;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_CHECK_USER_ROLE", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Input parameters
+                    cmd.Parameters.AddWithValue("@Username", objUser.Username);
+                    cmd.Parameters.AddWithValue("@Password", objUser.Password);
+
+                    // Output parameter
+                    SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.NVarChar, 100)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    cmd.Parameters.Add(outputParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    if (outputParam.Value != DBNull.Value)
+                        roleName = outputParam.Value.ToString();
+                }
+            }
+
+            return roleName; // role name OR null
+        }
+
+        public static bool IsEmailMapWithUser(string email)
+        {
+            bool isExist = false;
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_CHECK_EMAIL_EXIST", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // Input parameter
+                    cmd.Parameters.AddWithValue("@Email", email);
+
+                    // Output parameter
+                    SqlParameter outputParam = new SqlParameter("@IsExist", SqlDbType.Bit)
+                    {
+                        Direction = ParameterDirection.Output
+                    };
+                    cmd.Parameters.Add(outputParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    isExist = Convert.ToBoolean(outputParam.Value);
+                }
+            }
+
+            return isExist; // true = email exists, false = not exists
+        }
+
+        public static int UpdatePassword(string email, string newPassword)
+        {
+            int result = -1;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                con.Open();
+                SqlTransaction transaction = con.BeginTransaction();
+
+                try
+                {
+                    using (SqlCommand cmd = new SqlCommand("USP_UPDATE_PASSWORD", con, transaction))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+
+                        // Input parameters
+                        cmd.Parameters.AddWithValue("@Email", email.Trim());
+                        cmd.Parameters.AddWithValue("@NewPassword", newPassword);
+
+                        // Output parameter
+                        SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
+                        {
+                            Direction = ParameterDirection.Output
+                        };
+                        cmd.Parameters.Add(outputParam);
+
+                        cmd.ExecuteNonQuery();
+
+                        result = Convert.ToInt32(outputParam.Value);
+
+                        // ✅ Commit transaction
+                        transaction.Commit();
+                    }
+                }
+                catch (Exception)
+                {
+                    // ❌ Rollback transaction
+                    transaction.Rollback();
+                    result = -1;
+
+                    // Optional: log exception
+                    // Logger.Log(ex);
+                }
+            }
+
+            return result;
+        }
+    }
+}
