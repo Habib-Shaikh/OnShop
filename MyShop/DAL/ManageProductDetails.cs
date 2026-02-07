@@ -341,7 +341,37 @@ namespace MyShop.DAL
             return lstProducts;
         }
 
+        public static int DeleteProductFromCart(int productKey, string username)
+        {
+            int retVal = 0;
 
+            try
+            {
+                using (SqlConnection con = new SqlConnection(_dbConnection))
+                using (SqlCommand cmd = new SqlCommand("USP_DELETE_PRODUCT_FROM_CART", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@ProductKey", productKey);
+                    cmd.Parameters.AddWithValue("@Username", username);
+
+                    var retParam = cmd.Parameters.Add("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    retVal = Convert.ToInt32(retParam.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log exception here if needed
+                retVal = 0;
+            }
+
+            return retVal;
+        }
 
     }
 }

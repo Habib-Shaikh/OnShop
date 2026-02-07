@@ -40,5 +40,22 @@ namespace MyShop.pages
 
         }
 
+        protected void btnDelete_Click(object sender, EventArgs e)
+        {
+            Button btnDelete = (Button)sender;
+            int productKey = 0;
+            if (int.TryParse(btnDelete.CommandArgument, out productKey))
+            {
+                // Call the delete method
+                int retVal = ManageProductDetails.DeleteProductFromCart(productKey, username);
+                
+                if (retVal == 1)
+                {
+                    // Reload cart after deletion
+                    LoadCartProducts();
+                }
+            }
+        }
+
     }
 }

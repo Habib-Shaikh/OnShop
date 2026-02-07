@@ -44,6 +44,19 @@
                             HeaderText="Added On"
                             DataFormatString="{0:dd-MMM-yyyy}" />
 
+                        <%-- Delete Action --%>
+                        <asp:TemplateField HeaderText="Action">
+                            <ItemTemplate>
+                                <asp:Button ID="btnDelete" runat="server"
+                                    CommandName="Delete"
+                                    CommandArgument='<%# Eval("ProductKey") %>'
+                                    CssClass="btn btn-sm btn-danger"
+                                    Text="Remove"
+                                    OnClientClick="return confirm('Are you sure you want to remove this item from the cart?');"
+                                    OnClick="btnDelete_Click" />
+                            </ItemTemplate>
+                        </asp:TemplateField>
+
                     </Columns>
 
                 </asp:GridView>
