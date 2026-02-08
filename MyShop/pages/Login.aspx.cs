@@ -40,6 +40,8 @@ namespace MyShop.Pages
                             SessionManager.SessionGUID = Guid.NewGuid().ToString();
                             SessionManager.Username = txtUsername.Text.Trim();
                             SessionManager.UserRole = role;  // 🔹 Store the role in session
+                            Session["IsLoggedIn"] = true;
+                         
                             // 🔹 Single redirect only
                             Response.Redirect("Index.aspx");
 
