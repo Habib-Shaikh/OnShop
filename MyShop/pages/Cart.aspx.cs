@@ -48,13 +48,18 @@ namespace MyShop.pages
             {
                 // Call the delete method
                 int retVal = ManageProductDetails.DeleteProductFromCart(productKey, username);
-                
+
                 if (retVal == 1)
                 {
                     // Reload cart after deletion
                     LoadCartProducts();
                 }
             }
+        }
+        protected void btnContinue_Click(object sender, EventArgs e)
+        {
+            // Redirect to the checkout page
+            Response.Redirect("Checkout.aspx");
         }
 
     }
