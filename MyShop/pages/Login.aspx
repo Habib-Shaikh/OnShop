@@ -10,6 +10,18 @@
             border-radius: 10px;
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
+        .modal-dialog {
+            width: 100%;
+            max-width: 400px;
+        }
+        .modal-content {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-body {
+            max-height: 60vh;
+            overflow-y: auto;
+        }
     </style>
     <script type="text/javascript">
         function ValidateInput() {
@@ -40,9 +52,11 @@
                 contentType: "application/json; charset=utf-8",
                 dataType: "json",
                 success: function (res) {
-
                     $("#lblEmailMsg").text(res.d).css("color", "green");
-
+                    if (res.d && res.d.indexOf("OTP sent") !== -1) {
+                        $("#emailSection").hide();
+                        $("#otpSection").show();
+                    }
                 },
                 error: function () {
                     $("#lblEmailMsg").text("Error sending OTP.").css("color", "red");
@@ -123,18 +137,15 @@
                     <label id="lblEmailMsg" class="text-center"></label>
 
                     <div class="mb-2" id="verifyOTPPanel">
-                        <!-- Step 1: Email -->
-                        <div class="mb-2">
+                        <!-- Step 1: Email (hidden after OTP sent) -->
+                        <div class="mb-2" id="emailSection">
                             <input type="text" id="txtEmail" class="form-control mb-2" placeholder="Enter your registered email" />
-
-                        </div>
-
-                        <!-- Step 2: OTP -->
-                        <div class="mb-2">
-                            <input type="text" id="txtOTP" class="form-control mb-2" placeholder="Enter OTP" />
-                        </div>
-                        <div>
                             <button type="button" class="btn btn-primary mt-1" onclick="sendOTP()">Send OTP</button>
+                        </div>
+
+                        <!-- Step 2: OTP (hidden initially) -->
+                        <div class="mb-2" id="otpSection" style="display:none;">
+                            <input type="text" id="txtOTP" class="form-control mb-2" placeholder="Enter OTP" />
                             <button type="button" class="btn btn-success mt-1" onclick="verifyOTP()">Verify OTP</button>
                         </div>
                     </div>
