@@ -33,11 +33,34 @@ namespace MyShop.pages
         private void LoadCartProducts()
         {
             Product objProduct = new Product();
-            List<Product> products = ManageProductDetails.FetchProductAddToCartDb(objProduct, username);
+            var ds = ManageProductDetails.FetchProductAddToCartDb(objProduct, username);
+            if (ds != null && ds.Tables.Count > 0)
+            {
+                gvCartProducts.DataSource = ds.Tables[0];
+                gvCartProducts.DataBind();
 
-            gvCartProducts.DataSource = products;
-            gvCartProducts.DataBind();
-
+                // Calculate total
+                decimal total = 0;
+                foreach (System.Data.DataRow row in ds.Tables[0].Rows)
+                {
+                    decimal price = 0;
+                    int qty = 1;
+                    if (row["Price"] != DBNull.Value)
+                        price = Convert.ToDecimal(row["Price"]);
+                    if (row.Table.Columns.Contains("Quantity") && row["Quantity"] != DBNull.Value)
+                        qty = Convert.ToInt32(row["Quantity"]);
+                    total += price;
+                }
+                // Add processing fee (₹30)
+                total += 30;
+                lblTotalAmount.Text = total.ToString("N2");
+            }
+            else
+            {
+                gvCartProducts.DataSource = null;
+                gvCartProducts.DataBind();
+                lblTotalAmount.Text = "0.00";
+            }
         }
 
         protected void btnDelete_Click(object sender, EventArgs e)

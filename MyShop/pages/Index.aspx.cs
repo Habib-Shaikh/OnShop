@@ -82,7 +82,7 @@ namespace MyShop.Pages
                     Price = Convert.ToDecimal(price),
                     ImageURl = imageUrl
                 };
-                int retValue = 1;//ManageCart.ProductAddToCartDb(selectedProduct, username);
+                int retValue = ManageProductDetails.ProductAddToCartDb(selectedProduct, username);
                 if (retValue == 1)
                 {
                     Response.Redirect("Cart.aspx");

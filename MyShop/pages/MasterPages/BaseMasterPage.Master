@@ -24,7 +24,7 @@
         <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
             <div class="container-fluid">
                 <!-- Brand -->
-                <a class="navbar-brand fw-bold" href="#">OnShop</a>
+                <a class="navbar-brand fw-bold" href="/Pages/Index.aspx">OnShop</a>
 
                 <!-- Toggler for mobile -->
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"

@@ -297,10 +297,9 @@ namespace MyShop.DAL
         }
 
 
-        public static List<Product> FetchProductAddToCartDb(Product objProduct, string username)
+        public static DataSet FetchProductAddToCartDb(Product objProduct, string username)
         {
-            List<Product> lstProducts = new List<Product>();
-
+            DataSet ds = new DataSet();
             try
             {
                 using (SqlConnection con = new SqlConnection(_dbConnection))
@@ -308,27 +307,10 @@ namespace MyShop.DAL
                     using (SqlCommand cmd = new SqlCommand("USP_FETCH_PRODUCT_ADD_TO_CART", con))
                     {
                         cmd.CommandType = CommandType.StoredProcedure;
-
-                        // Input Parameter
                         cmd.Parameters.AddWithValue("@Username", username);
-
-                        con.Open();
-
-                        using (SqlDataReader dr = cmd.ExecuteReader())
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
                         {
-                            while (dr.Read())
-                            {
-                                Product product = new Product();
-
-                                product.ProductKey = Convert.ToInt32(dr["ProductKey"]);
-                                product.ProductName = dr["ProductName"].ToString();
-                                product.Price = Convert.ToDecimal(dr["Price"]);
-                                product.ImageURl = dr["ImageURl"].ToString();
-                                product.Quantity = Convert.ToInt32(dr["Quantity"]);
-                                product.AddedCartFrom = Convert.ToDateTime(dr["AddedCartFrom"]);
-
-                                lstProducts.Add(product);
-                            }
+                            da.Fill(ds);
                         }
                     }
                 }
@@ -337,8 +319,7 @@ namespace MyShop.DAL
             {
                 throw ex;
             }
-
-            return lstProducts;
+            return ds;
         }
 
         public static int DeleteProductFromCart(int productKey, string username)

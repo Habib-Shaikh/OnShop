@@ -62,7 +62,7 @@
                                 <div class="mb-3">
                                     <span class="fs-5 text-secondary">Total Amount:</span>
                                     <span class="fw-bold text-dark fs-4">
-                                        ₹<asp:Label ID="lblTotalAmount" runat="server" Text="100.00"></asp:Label>
+                                        ₹<asp:Label ID="lblTotalAmount" runat="server" Text='<%# Eval("total") %>'></asp:Label>
                                     </span>
                                 </div>
                             </div>
