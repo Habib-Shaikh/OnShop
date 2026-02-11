@@ -1,4 +1,6 @@
-﻿using System;
+﻿using MyShop.DAL;
+using MyShop.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -11,7 +13,17 @@ namespace MyShop.pages.AdminPages
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!IsPostBack)
+            {
+                LoadUsers();
+            }
+        }
+        private void LoadUsers()
+        {
+            List<User> users = ManageUserDetails.FetchUsers();
 
+            gvUsers.DataSource = users;
+            gvUsers.DataBind();
         }
     }
 }

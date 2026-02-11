@@ -71,6 +71,7 @@
     <Content Include="pages\AdminPages\CreateProduct.aspx" />
     <Content Include="pages\AdminPages\Dashboard.aspx" />
     <Content Include="pages\AdminPages\EditProduct.aspx" />
+    <Content Include="pages\AdminPages\EditUser.aspx" />
     <Content Include="pages\AdminPages\ManageProducts.aspx" />
     <Content Include="pages\AdminPages\ManageUsers.aspx" />
     <Content Include="pages\AdminPages\Orders.aspx" />
@@ -117,6 +118,13 @@
     </Compile>
     <Compile Include="pages\AdminPages\EditProduct.aspx.designer.cs">
       <DependentUpon>EditProduct.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="pages\AdminPages\EditUser.aspx.cs">
+      <DependentUpon>EditUser.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="pages\AdminPages\EditUser.aspx.designer.cs">
+      <DependentUpon>EditUser.aspx</DependentUpon>
     </Compile>
     <Compile Include="pages\AdminPages\ManageProducts.aspx.cs">
       <DependentUpon>ManageProducts.aspx</DependentUpon>

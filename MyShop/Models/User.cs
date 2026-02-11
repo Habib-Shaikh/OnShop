@@ -16,8 +16,8 @@ namespace MyShop.Models
         public string EmailId { get; set; }
         public string ContactNo { get; set; }
         public DateTime CreatedDate { get; set; }
-        public DateTime UpdatedDate { get; set; }
-        public int LastAccessedOn { get; set; }
+        public DateTime? UpdatedDate { get; set; }
+        public DateTime? LastAccessedOn { get; set; }
         public bool IsActive { get; set; }
         public bool IsLocked { get; set; }
         public bool IsDeleted { get; set; }

@@ -16,8 +16,8 @@ namespace MyShop.DAL
 
         public ManageUserDetails(string dbConnection)
         {
-             //dbConnection = ConfigurationManager.ConnectionStrings["SqlConnectionString"].ConnectionString;
-             //_dbConnection = dbConnection;
+            //dbConnection = ConfigurationManager.ConnectionStrings["SqlConnectionString"].ConnectionString;
+            //_dbConnection = dbConnection;
         }
 
         public static int RegisterUserDetails(User objUser)
@@ -192,5 +192,140 @@ namespace MyShop.DAL
 
             return result;
         }
+
+        public static List<User> FetchUsers()
+        {
+            List<User> users = new List<User>();
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_MANAGE_USERS", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // NEW CHANGES
+                    cmd.Parameters.AddWithValue("@Action", "Fetch");
+
+                    SqlParameter retParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(retParam);
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            users.Add(new User
+                            {
+                                Userkey = Convert.ToInt32(dr["UserKey"]),
+                                Username = dr["Username"].ToString(),
+                                FullName = dr["FullName"].ToString(),
+                                EmailId = dr["EmailId"].ToString(),
+                                ContactNo = dr["ContactNo"].ToString(),
+                                CreatedDate = Convert.ToDateTime(dr["CreatedDate"]),
+
+                                UpdatedDate = dr["UpdatedDate"] == DBNull.Value ? (DateTime?)null: Convert.ToDateTime(dr["UpdatedDate"]),
+
+                                LastAccessedOn = dr["LastAccessedOn"] == DBNull.Value? (DateTime?)null : Convert.ToDateTime(dr["LastAccessedOn"]),
+
+                                IsActive = Convert.ToBoolean(dr["IsActive"]),
+                                IsLocked = Convert.ToBoolean(dr["IsLocked"]),
+                                FailedLoginAttempts = Convert.ToInt32(dr["FailedLoginAttempts"]),
+                                IsVisible = Convert.ToBoolean(dr["IsVisible"]),
+                                IsDeleted = Convert.ToBoolean(dr["IsDeleted"])
+                            });
+                        }
+                    }
+
+                    // Optional: Read Return Value
+                    int retVal = retParam.Value != DBNull.Value ? Convert.ToInt32(retParam.Value) : 0;
+                }
+            }
+
+            return users;
+        }
+
+
+        public static User LoadUser(int userId)
+        {
+            User user = null;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_MANAGE_USERS", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    // NEW CHANGES
+                    cmd.Parameters.AddWithValue("@UserKey", userId);
+                    cmd.Parameters.AddWithValue("@Action", "FetchById");
+
+                    SqlParameter retParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(retParam);
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        if (dr.Read())
+                        {
+                            user = new User
+                            {
+                                Userkey = Convert.ToInt32(dr["UserKey"]),
+                                Username = dr["Username"].ToString(),
+                                FullName = dr["FullName"].ToString(),
+                                EmailId = dr["EmailId"].ToString(),
+                                ContactNo = dr["ContactNo"].ToString(),
+
+                                IsActive = Convert.ToBoolean(dr["IsActive"]),
+                                IsLocked = Convert.ToBoolean(dr["IsLocked"]),
+                                IsVisible = Convert.ToBoolean(dr["IsVisible"]),
+                                IsDeleted = Convert.ToBoolean(dr["IsDeleted"])
+                            };
+                        }
+                    }
+
+                    // Optional: Read Return Value
+                    int retVal = retParam.Value != DBNull.Value ? Convert.ToInt32(retParam.Value) : 0;
+
+                }
+            }
+
+            return user;
+        }
+
+        public static int UpdateUser(User objUser)
+        {
+            int retVal = 0;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_MANAGE_USERS", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@UserKey", objUser.Userkey);
+                    cmd.Parameters.AddWithValue("@IsActive", objUser.IsActive);
+                    cmd.Parameters.AddWithValue("@IsLocked", objUser.IsLocked);
+                    cmd.Parameters.AddWithValue("@IsVisible", objUser.IsVisible);
+                    cmd.Parameters.AddWithValue("@IsDeleted", objUser.IsDeleted);
+                    cmd.Parameters.AddWithValue("@Action", "Update");
+
+                    SqlParameter retParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(retParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    retVal = retParam.Value != DBNull.Value ? Convert.ToInt32(retParam.Value) : 0;
+                }
+            }
+
+            return retVal;
+        }
+
     }
 }
