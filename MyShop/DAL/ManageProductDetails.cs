@@ -74,7 +74,7 @@ namespace MyShop.DAL
         {
             List<Product> products = new List<Product>();
 
-            
+
 
             using (SqlConnection con = new SqlConnection(_dbConnection))
             using (SqlCommand cmd = new SqlCommand("USP_MANAGE_PRODUCT", con))
@@ -99,7 +99,7 @@ namespace MyShop.DAL
                             ProductName = dr["PRD_NAME"].ToString(),
                             Brand = dr["PRD_BRAND"].ToString(),
                             Price = Convert.ToDecimal(dr["PRD_PRICE"]),
-                            DiscountedPrice = Convert.ToDecimal(dr["PRD_DISCOUNT_PRICE"] ),
+                            DiscountedPrice = Convert.ToDecimal(dr["PRD_DISCOUNT_PRICE"]),
                             ImageURl = dr["PRD_IMAGE_URL"].ToString(),
                             ProductDescription = dr["PRD_DESCRIPTION"].ToString()
                         });
@@ -144,7 +144,7 @@ namespace MyShop.DAL
             }
         }
 
-        public static  List<Product> FetchProductByKey(int productKey)
+        public static List<Product> FetchProductByKey(int productKey)
         {
             List<Product> products = new List<Product>();
 
@@ -354,5 +354,76 @@ namespace MyShop.DAL
             return retVal;
         }
 
+        public static bool IsWishListedProduct(int productKey, string username)
+        {
+            if (string.IsNullOrEmpty(username))
+                return false;
+
+            bool result = false;
+
+            try
+            {
+                using (SqlConnection con = new SqlConnection(_dbConnection))
+                using (SqlCommand cmd = new SqlCommand("USP_MANAGE_WISHLIST", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@ACTION", "CHECK");
+                    cmd.Parameters.AddWithValue("@Username", username);
+                    cmd.Parameters.AddWithValue("@PRD_KEY", productKey);
+
+                    SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Bit);
+                    outputParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(outputParam);
+
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+
+                    result = Convert.ToBoolean(outputParam.Value);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log exception here if needed
+                result = false;
+            }
+
+            return result;
+        }
+
+        public static void RemoveWishlistProduct(int productKey, string username)
+        {
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_MANAGE_WISHLIST", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@ACTION", "REMOVE");
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@PRD_KEY", productKey);
+                cmd.Parameters.Add("@RET_VAL", SqlDbType.Bit).Direction = ParameterDirection.Output;
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+        }
+        public static void InsertWishlistProduct(int productKey, string username)
+        {
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_MANAGE_WISHLIST", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@ACTION", "ADD");
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@PRD_KEY", productKey);
+                cmd.Parameters.Add("@RET_VAL", SqlDbType.Bit).Direction = ParameterDirection.Output;
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+
+        }
     }
 }

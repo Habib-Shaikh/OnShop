@@ -19,7 +19,11 @@ namespace MyShop.Pages
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            if (SessionManager.IsLoggedIn)
+            {
+                Response.Redirect("Index.aspx");
+                return;
+            }
         }
 
         protected void btnLogin_Click(object sender, EventArgs e)

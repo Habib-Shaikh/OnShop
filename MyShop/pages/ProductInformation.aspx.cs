@@ -4,8 +4,10 @@ using MyShop.Models;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
+using System.Web.Services;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -13,12 +15,21 @@ namespace MyShop.pages
 {
     public partial class ProductInformation : System.Web.UI.Page
     {
+        #region "Declaration"
+        public string username = string.Empty;
+        #endregion
         protected void Page_Load(object sender, EventArgs e)
         {
+            string currentPage = System.IO.Path.GetFileName(Request.Path).ToLower();
+            username = SessionManager.Username;
+
             if (!IsPostBack)
             {
+
                 // Safely read query string
                 string productKey = Request.QueryString["ProductKey"];
+                hfProductKey.Value = productKey.ToString();
+
 
                 if (!string.IsNullOrEmpty(productKey))
                 {
@@ -28,9 +39,6 @@ namespace MyShop.pages
                     if (dtSingleProductDetails != null && dtSingleProductDetails.Rows.Count > 0)
                     {
                         DataRow dr = dtSingleProductDetails.Rows[0];
-
-
-
 
                         string imageUrl = dtSingleProductDetails.Rows[0]["ImageURl"].ToString();
                         imgProduct.ImageUrl = ResolveUrl(imageUrl);
@@ -43,19 +51,6 @@ namespace MyShop.pages
                         lblPrice.Text = dtSingleProductDetails.Rows[0]["Price"].ToString();
                         lblDiscountPrice.Text = dtSingleProductDetails.Rows[0]["DiscountedPrice"].ToString();
                         btnAddToCart.CommandArgument = key.ToString();
-
-
-
-                        //string imageUrl = dr["ImageURl"].ToString();
-                        //imgProduct.ImageUrl = ResolveUrl(imageUrl);
-                        //lblProductName.Text = dr["ProductName"].ToString();
-                        //lblBrand.Text = dr["Brand"].ToString();
-                        //lblProductKey.Text = dr["ProductKey"].ToString();
-                        //lblDescription.Text = dr["ProductDescription"].ToString();
-                        //lblCategory.Text = dr["Category"].ToString();
-                        //lblPrice.Text = dr["Price"].ToString();
-                        //lblDiscountPrice.Text = dr["DiscountedPrice"].ToString();
-                        //btnAddToCart.CommandArgument = key.ToString();
 
                     }
                     else
@@ -111,6 +106,58 @@ namespace MyShop.pages
                 lblMessage.Text = "Failed to add product";
             }
         }
+
+
+        [WebMethod]
+        public static bool CheckWishlist(int productKey)
+        {
+            try
+            {
+                string username = HttpContext.Current.Session["Username"]?.ToString();
+                bool exists = ManageProductDetails.IsWishListedProduct(productKey, username);
+
+                return exists;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+
+        [WebMethod]
+        public static bool AddToWishlist(int productKey)
+        {
+            try
+            {
+                string username = HttpContext.Current.Session["Username"]?.ToString();
+
+                if (string.IsNullOrEmpty(username))
+                    return false;
+
+                bool exists = ManageProductDetails.IsWishListedProduct(productKey, username);
+
+                if (exists)
+                {
+                    // Remove from wishlist
+                    ManageProductDetails.RemoveWishlistProduct(productKey, username);
+                    return false;   // Now removed
+                }
+                else
+                {
+                    // Add to wishlist
+                    ManageProductDetails.InsertWishlistProduct(productKey, username);
+                    return true; 
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+
+
 
     }
 }
