@@ -23,6 +23,10 @@ namespace MyShop.Models
 
         public int Quantity { get; set; }
 
+        public DateTime CreatedOn { get; set; }
+
+        public int WishListKey { get; set; }
+
         public DateTime AddedCartFrom { get; set; }
 
     }

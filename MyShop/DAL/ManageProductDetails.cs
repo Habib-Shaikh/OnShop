@@ -410,6 +410,7 @@ namespace MyShop.DAL
         }
         public static void InsertWishlistProduct(int productKey, string username)
         {
+            bool result = false;
             using (SqlConnection con = new SqlConnection(_dbConnection))
             using (SqlCommand cmd = new SqlCommand("USP_MANAGE_WISHLIST", con))
             {
@@ -418,12 +419,78 @@ namespace MyShop.DAL
                 cmd.Parameters.AddWithValue("@ACTION", "ADD");
                 cmd.Parameters.AddWithValue("@Username", username);
                 cmd.Parameters.AddWithValue("@PRD_KEY", productKey);
-                cmd.Parameters.Add("@RET_VAL", SqlDbType.Bit).Direction = ParameterDirection.Output;
+                //cmd.Parameters.Add("@RET_VAL", SqlDbType.Bit).Direction = ParameterDirection.Output;
+
+                SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Bit);
+                outputParam.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(outputParam);
 
                 con.Open();
                 cmd.ExecuteNonQuery();
+
+                result = Convert.ToBoolean(outputParam.Value);
             }
 
+        }
+
+        public static List<Product> GetWishlist(string username)
+        {
+            List<Product> list = new List<Product>();
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_FETCH_USER_WISHLIST", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Username", username);
+
+                con.Open();
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Product item = new Product
+                        {
+                            ProductKey = Convert.ToInt32(reader["ProductKey"]),
+                            WishListKey = Convert.ToInt32(reader["WishListKey"]),
+                            ImageURl = reader["ImageURL"]?.ToString(),
+                            ProductName = reader["ProductName"]?.ToString(),
+                            Brand = reader["Brand"]?.ToString(),
+                            Price = reader.GetDecimal(reader.GetOrdinal("Price")),
+                            CreatedOn = reader.GetDateTime(reader.GetOrdinal("CreatedOn"))
+                        };
+
+                        list.Add(item);
+                    }
+                }
+            }
+
+            return list;
+        }
+
+        public static bool DeleteWishlist(string username, int productId)
+        {
+            bool result = false;
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_DELETE_WISHLIST_ITEM", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@ProductId", productId);
+
+                SqlParameter output = new SqlParameter("@RET_VAL", SqlDbType.Bit);
+                output.Direction = ParameterDirection.Output;
+                cmd.Parameters.Add(output);
+
+                con.Open();
+                cmd.ExecuteNonQuery();
+
+                result = Convert.ToBoolean(output.Value);
+            }
+
+            return result;
         }
     }
 }
