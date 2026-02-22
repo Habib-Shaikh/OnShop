@@ -225,9 +225,9 @@ namespace MyShop.DAL
                                 ContactNo = dr["ContactNo"].ToString(),
                                 CreatedDate = Convert.ToDateTime(dr["CreatedDate"]),
 
-                                UpdatedDate = dr["UpdatedDate"] == DBNull.Value ? (DateTime?)null: Convert.ToDateTime(dr["UpdatedDate"]),
+                                UpdatedDate = dr["UpdatedDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(dr["UpdatedDate"]),
 
-                                LastAccessedOn = dr["LastAccessedOn"] == DBNull.Value? (DateTime?)null : Convert.ToDateTime(dr["LastAccessedOn"]),
+                                LastAccessedOn = dr["LastAccessedOn"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(dr["LastAccessedOn"]),
 
                                 IsActive = Convert.ToBoolean(dr["IsActive"]),
                                 IsLocked = Convert.ToBoolean(dr["IsLocked"]),
@@ -327,5 +327,110 @@ namespace MyShop.DAL
             return retVal;
         }
 
+
+        public static List<Profile> GetUserProfile(string username)
+        {
+            List<Profile> list = new List<Profile>();
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_FETCH_USER_PROFILE", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Username", username);
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            Profile profile = new Profile
+                            {
+                                UserKey = Convert.ToInt32(dr["UserKey"]),
+                                Username = dr["Username"].ToString(),
+                                EmailId = dr["EmailId"].ToString(),
+
+                                FirstName = dr["FirstName"].ToString(),
+                                MiddleName = dr["MiddleName"].ToString(),
+                                LastName = dr["LastName"].ToString(),
+                                ContactNo = dr["ContactNo"].ToString(),
+                                UserImage = dr["UserImage"].ToString(),
+
+                                LocationKey = dr["LocationKey"] == DBNull.Value
+                                                ? (int?)null
+                                                : Convert.ToInt32(dr["LocationKey"]),
+
+                                Address1 = dr["Address1"].ToString(),
+                                Address2 = dr["Address2"].ToString(),
+                                City = dr["City"].ToString(),
+                                State = dr["State"].ToString(),
+                                Pincode = dr["Pincode"].ToString(),
+                                Country = dr["Country"].ToString()
+                            };
+
+                            list.Add(profile);
+                        }
+                    }
+                }
+            }
+
+            return list;
+        }
+
+        public static int UpdateUserData(Models.Profile objProfile)
+        {
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_UPDATE_USER_PROFILE", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+
+                    cmd.Parameters.AddWithValue("@Username", objProfile.Username);
+                    cmd.Parameters.AddWithValue("@FirstName", objProfile.FirstName);
+                    cmd.Parameters.AddWithValue("@MiddleName", objProfile.MiddleName);
+                    cmd.Parameters.AddWithValue("@LastName", objProfile.LastName);
+                    cmd.Parameters.AddWithValue("@Contact", objProfile.ContactNo);
+                    cmd.Parameters.AddWithValue("@UserImage", (object)objProfile.UserImage ?? DBNull.Value);
+
+                    SqlParameter retParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(retParam);
+
+
+                    con.Open();
+
+                    cmd.ExecuteNonQuery();
+
+                    int result = Convert.ToInt32(retParam.Value);
+                    return result;
+                }
+            }
+        }
+
+        public static int SaveUserLocation(Models.Profile objProfile)
+        {
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_SAVE_USER_LOCATION", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@Username", objProfile.Username);
+                    cmd.Parameters.AddWithValue("@Address1", objProfile.Address1);
+                    cmd.Parameters.AddWithValue("@Address2", objProfile.Address2);
+                    cmd.Parameters.AddWithValue("@City", objProfile.City);
+                    cmd.Parameters.AddWithValue("@State", objProfile.State);
+                    cmd.Parameters.AddWithValue("@Pincode", objProfile.Pincode);
+                    cmd.Parameters.AddWithValue("@Country", objProfile.Country);
+                    SqlParameter retParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                    retParam.Direction = ParameterDirection.Output;
+                    cmd.Parameters.Add(retParam);
+                    con.Open();
+                    cmd.ExecuteNonQuery();
+                    int result = Convert.ToInt32(retParam.Value);
+                    return result;
+                }
+            }
+        }
     }
 }
