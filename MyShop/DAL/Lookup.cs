@@ -12,13 +12,14 @@ namespace MyShop.DAL
     {
         private static readonly string _dbConnection = ConfigurationManager.ConnectionStrings["SqlConnectionString"].ConnectionString;
 
-        public static DataTable GetProductCategories()
+        public static DataTable GetProductCategories(string lookupCode)
         {
             DataTable dt = new DataTable();
 
             SqlConnection connection = new SqlConnection(_dbConnection);
             SqlCommand cmd = new SqlCommand("USP_FETCH_PROCDUCT_CATEGORIES", connection);
             cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@LKP_CODE", lookupCode);
 
             try
             {

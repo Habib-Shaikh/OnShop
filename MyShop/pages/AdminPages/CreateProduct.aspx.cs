@@ -85,9 +85,9 @@ namespace MyShop.pages.AdminPages
 
         private void BindCategoryDropdown()
         {
+            string lookupCode = "PRDT";
 
-
-            DataTable dtCategories = Lookup.GetProductCategories();
+            DataTable dtCategories = Lookup.GetProductCategories(lookupCode);
 
             if (dtCategories != null && dtCategories.Rows.Count > 0)
             {

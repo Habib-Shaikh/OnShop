@@ -56,8 +56,9 @@
                     <div class="col-lg-4 col-md-5 col-12">
                         <div class="cart-summary-box p-4 bg-light rounded shadow-sm h-100 d-flex flex-column justify-content-between">
                             <div>
-                                <div class="fs-5 text-secondary mb-2">
-                                    <span>Processing Fee:</span> <span class="fw-bold text-dark">₹30</span>
+                                <div class="fs-5 text-secondary mb-2 d-flex flex-column">
+                                    <p>Processing Fee:<span class="fw-bold text-dark">₹0</span></p> 
+                                    <p>Shipping Charges: <span class="fw-bold text-dark">₹0</span></p>
                                 </div>
                                 <div class="mb-3">
                                     <span class="fs-5 text-secondary">Total Amount:</span>

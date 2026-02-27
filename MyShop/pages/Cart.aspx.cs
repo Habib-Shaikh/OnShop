@@ -50,9 +50,9 @@ namespace MyShop.pages
                     if (row.Table.Columns.Contains("Quantity") && row["Quantity"] != DBNull.Value)
                         qty = Convert.ToInt32(row["Quantity"]);
                     total += price;
+
                 }
-                // Add processing fee (₹30)
-                total += 30;
+
                 lblTotalAmount.Text = total.ToString("N2");
             }
             else
@@ -60,6 +60,7 @@ namespace MyShop.pages
                 gvCartProducts.DataSource = null;
                 gvCartProducts.DataBind();
                 lblTotalAmount.Text = "0.00";
+                
             }
         }
 
