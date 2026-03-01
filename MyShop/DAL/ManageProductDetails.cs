@@ -1,4 +1,5 @@
 ﻿using MyShop.Models;
+using MyShop.pages.AdminPages;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
@@ -491,6 +492,51 @@ namespace MyShop.DAL
             }
 
             return result;
+        }
+
+        public static void UpdateCartQuantity(int productKey, string username, int quantity)
+        {
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_UPDATE_CART_QUANTITY", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@ProductKey", productKey);
+
+                cmd.Parameters.AddWithValue("@Quantity", quantity);
+                //SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int);
+                //outputParam.Direction = ParameterDirection.Output;
+                //cmd.Parameters.Add(outputParam);
+                con.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static int PlaceOrder(string username, decimal totalPrice)
+        {
+            int retValue = 0;
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_MANAGE_ORDERS", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@TotalPrice", totalPrice);
+                cmd.Parameters.AddWithValue("@Action", "CHECKOUT");
+                SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
+                {
+                    Direction = ParameterDirection.Output
+                };
+                cmd.Parameters.Add(outputParam);
+                con.Open();
+                cmd.ExecuteNonQuery();
+                retValue = Convert.ToInt32(outputParam.Value);
+                if (retValue == 1) {
+                    return retValue;
+
+                }
+                return -1; ;
+            }
+      
         }
     }
 }

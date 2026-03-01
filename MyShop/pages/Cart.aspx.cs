@@ -3,6 +3,7 @@ using MyShop.Manager;
 using MyShop.Models;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -20,6 +21,7 @@ namespace MyShop.pages
             string currentPage = System.IO.Path.GetFileName(Request.Path).ToLower();
             username = SessionManager.Username;
 
+
             AuthManager.EnsureRole("User");
 
             if (!IsPostBack)
@@ -34,33 +36,51 @@ namespace MyShop.pages
         {
             Product objProduct = new Product();
             var ds = ManageProductDetails.FetchProductAddToCartDb(objProduct, username);
-            if (ds != null && ds.Tables.Count > 0)
+
+            int countCartProducts= ds.Tables[0].Rows.Count > 0 ? ds.Tables[0].Rows.Count : 0;
+            
+
+            List<Product> lstCartProducts = new List<Product>();
+
+            if (ds != null && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
             {
-                gvCartProducts.DataSource = ds.Tables[0];
-                gvCartProducts.DataBind();
-
-                // Calculate total
-                decimal total = 0;
-                foreach (System.Data.DataRow row in ds.Tables[0].Rows)
+                ds.Tables[0].AsEnumerable().ToList().ForEach(row =>
                 {
-                    decimal price = 0;
-                    int qty = 1;
-                    if (row["Price"] != DBNull.Value)
-                        price = Convert.ToDecimal(row["Price"]);
-                    if (row.Table.Columns.Contains("Quantity") && row["Quantity"] != DBNull.Value)
-                        qty = Convert.ToInt32(row["Quantity"]);
-                    total += price;
+                    lstCartProducts.Add(new Product
+                    {
+                        ProductKey = row.Field<int>("ProductKey"),
+                        ProductName = row.Field<string>("ProductName"),
+                        Price = row.Field<decimal>("Price"),
+                        ImageURl = row.Field<string>("ImageURl"),
+                        DiscountedPrice = row.Field<decimal>("DiscountedPrice"),
+                        Quantity = row.Field<int>("Quantity"),
+                        CreatedOn = row.Field<DateTime>("AddedCartFrom")
+                    });
+                });
 
-                }
+                lblItemCount.Text = countCartProducts.ToString();
+                lblItemCountForPriceSummary.Text = countCartProducts.ToString();
 
-                lblTotalAmount.Text = total.ToString("N2");
+                rptCartProducts.DataSource = lstCartProducts;
+                rptCartProducts.DataBind();
+
+
+                decimal totalMRPPrice = lstCartProducts.Sum(x => x.Price);
+                decimal totalDiscountedPrice = lstCartProducts.Sum(x => x.DiscountedPrice );
+                 
+                decimal savedAmount = totalDiscountedPrice;
+
+                // Bind to labels (Formatted)
+                lblTotalMRP.Text = totalMRPPrice.ToString("N2");
+                lblDiscount.Text = totalDiscountedPrice.ToString("N2");
+                lblTotalAmount.Text = (totalMRPPrice- totalDiscountedPrice).ToString("N2");
+                lblSavedAmount.Text = savedAmount.ToString("N2");
             }
             else
             {
-                gvCartProducts.DataSource = null;
-                gvCartProducts.DataBind();
-                lblTotalAmount.Text = "0.00";
-                
+                rptCartProducts.DataSource = null;
+                rptCartProducts.DataBind();
+
             }
         }
 
@@ -76,6 +96,8 @@ namespace MyShop.pages
                 if (retVal == 1)
                 {
                     // Reload cart after deletion
+                    //need to refresh the page
+
                     LoadCartProducts();
                 }
             }
@@ -84,6 +106,41 @@ namespace MyShop.pages
         {
             // Redirect to the checkout page
             Response.Redirect("Checkout.aspx");
+        }
+
+        protected void rptCartProducts_ItemDataBound(object sender, RepeaterItemEventArgs e)
+        {
+            if (e.Item.ItemType == ListItemType.Item ||
+                e.Item.ItemType == ListItemType.AlternatingItem)
+            {
+                Product product = (Product)e.Item.DataItem;
+
+                DropDownList ddl = (DropDownList)e.Item.FindControl("ddlQty");
+
+                if (ddl != null)
+                {
+                    ddl.SelectedValue = product.Quantity.ToString();
+                }
+            }
+        }
+
+        protected void ddlQty_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            DropDownList ddl = (DropDownList)sender;
+            RepeaterItem item = (RepeaterItem)ddl.NamingContainer;
+
+            HiddenField hf = (HiddenField)item.FindControl("hfProductKey");
+
+            int productKey = Convert.ToInt32(hf.Value);
+            int newQty = Convert.ToInt32(ddl.SelectedValue);
+
+            // Update in DB
+            ManageProductDetails.UpdateCartQuantity(productKey, username, newQty);
+
+            
+
+            // Reload cart
+            LoadCartProducts();
         }
 
     }
