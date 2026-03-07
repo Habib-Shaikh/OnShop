@@ -80,7 +80,9 @@
     <Content Include="pages\Checkout.aspx" />
     <Content Include="pages\Index.aspx" />
     <Content Include="pages\Login.aspx" />
+    <Content Include="pages\MyOrders.aspx" />
     <Content Include="pages\Payment.aspx" />
+    <Content Include="pages\PlacedOrder.aspx" />
     <Content Include="pages\ProductInformation.aspx" />
     <Content Include="pages\Profile.aspx" />
     <Content Include="pages\Register.aspx" />
@@ -90,6 +92,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DAL\Lookup.cs" />
+    <Compile Include="DAL\ManageOrderDetails.cs" />
     <Compile Include="DAL\ManageProductDetails.cs" />
     <Compile Include="DAL\ManageUserDetails.cs" />
     <Compile Include="Global.asax.cs">
@@ -99,6 +102,7 @@
     <Compile Include="Manager\SessionManager.cs" />
     <Compile Include="Models\Address.cs" />
     <Compile Include="Models\Product.cs" />
+    <Compile Include="Models\ProductOrder.cs" />
     <Compile Include="Models\Profile.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="pages\AdminPages\CreateProduct.aspx.cs">
@@ -192,12 +196,26 @@
     <Compile Include="pages\MasterPages\BaseMasterPage.Master.designer.cs">
       <DependentUpon>BaseMasterPage.Master</DependentUpon>
     </Compile>
+    <Compile Include="pages\MyOrders.aspx.cs">
+      <DependentUpon>MyOrders.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="pages\MyOrders.aspx.designer.cs">
+      <DependentUpon>MyOrders.aspx</DependentUpon>
+    </Compile>
     <Compile Include="pages\Payment.aspx.cs">
       <DependentUpon>Payment.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="pages\Payment.aspx.designer.cs">
       <DependentUpon>Payment.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="pages\PlacedOrder.aspx.cs">
+      <DependentUpon>PlacedOrder.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="pages\PlacedOrder.aspx.designer.cs">
+      <DependentUpon>PlacedOrder.aspx</DependentUpon>
     </Compile>
     <Compile Include="pages\ProductInformation.aspx.cs">
       <DependentUpon>ProductInformation.aspx</DependentUpon>

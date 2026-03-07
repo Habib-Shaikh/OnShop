@@ -150,6 +150,16 @@
                         <span>₹<asp:Label ID="lblPlatformFee" runat="server"></asp:Label></span>
                     </div>
 
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Handling Fee</span>
+                        <span>₹<asp:Label ID="lblHandlingFee" runat="server"></asp:Label></span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-2 ">
+                        <span>Delivery Charges</span>
+                        <span class="text-success">Free</span>
+                    </div>
+
                     <div class="d-flex justify-content-between mt-2 text-green">
                         <span>Discount</span>
                         <span class="text-success">- ₹<asp:Label ID="lblDiscount" runat="server"></asp:Label></span>
@@ -167,7 +177,7 @@
                         on this order
                     </div>
 
-                    
+
                     <asp:Button ID="btnContinue" runat="server" CssClass="btn btn-warning w-100 mt-4" Text="   Continue" OnClick="btnContinue_Click" />
 
                 </div>

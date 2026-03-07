@@ -96,14 +96,16 @@ namespace MyShop.pages
                 decimal totalDiscountedPrice = lstCartProducts.Sum(x => x.DiscountedPrice);
                 decimal savedAmount = totalDiscountedPrice;
                 int platformFee = 7;
+                int handlingFee = 9;
 
 
                 // Bind to labels (Formatted)
                 lblTotalMRP.Text = totalMRPPrice.ToString("N2");
                 lblDiscount.Text = totalDiscountedPrice.ToString("N2");
-                lblTotalAmount.Text = ((totalMRPPrice - totalDiscountedPrice) + platformFee).ToString("N2");
+                lblTotalAmount.Text = ((totalMRPPrice - totalDiscountedPrice) + platformFee + handlingFee).ToString("N2");
                 lblSavedAmount.Text = savedAmount.ToString("N2");
                 lblPlatformFee.Text = platformFee.ToString("N2");
+                lblHandlingFee.Text = handlingFee.ToString("N2");
 
             }
             else
@@ -151,9 +153,12 @@ namespace MyShop.pages
         protected void btnContinue_Click(object sender, EventArgs e)
         {
             // Redirect to the checkout page
+            lblTotalMRP.Text = lblTotalMRP.Text.Replace("₹", "").Trim();
             lblTotalAmount.Text = lblTotalAmount.Text.Replace("₹", "").Trim();
+            lblPlatformFee.Text = lblPlatformFee.Text.Replace("₹", "").Trim();
+            lblHandlingFee.Text = lblHandlingFee.Text.Replace("₹", "").Trim();
 
-            int retVal = ManageProductDetails.PlaceOrder(username, Convert.ToDecimal(lblTotalAmount.Text));
+            int retVal = ManageProductDetails.PlaceOrderForCheckOut(username, Convert.ToDecimal(lblTotalMRP.Text),  Convert.ToDecimal(lblTotalAmount.Text), Convert.ToDecimal(lblPlatformFee.Text), Convert.ToDecimal(lblHandlingFee.Text));
             if (retVal == 1) {
                 // Redirect to the checkout page
                 Response.Redirect("Payment.aspx");

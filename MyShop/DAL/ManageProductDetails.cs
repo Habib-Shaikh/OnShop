@@ -512,7 +512,7 @@ namespace MyShop.DAL
             }
         }
 
-        public static int PlaceOrder(string username, decimal totalPrice)
+        public static int PlaceOrderForCheckOut(string username, decimal totalMRPPrice, decimal totalOrderPrice, decimal platformFee, decimal handlingFee)
         {
             int retValue = 0;
             using (SqlConnection con = new SqlConnection(_dbConnection))
@@ -520,7 +520,11 @@ namespace MyShop.DAL
             {
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Username", username);
-                cmd.Parameters.AddWithValue("@TotalPrice", totalPrice);
+                cmd.Parameters.AddWithValue("@TotalMRPPrice", totalMRPPrice);
+                cmd.Parameters.AddWithValue("@TotalPrice", totalOrderPrice);
+                cmd.Parameters.AddWithValue("@PlatFormFee", platformFee);
+                cmd.Parameters.AddWithValue("@HandlingFee", handlingFee);
+
                 cmd.Parameters.AddWithValue("@Action", "CHECKOUT");
                 SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
                 {
@@ -537,6 +541,36 @@ namespace MyShop.DAL
                 return -1; ;
             }
       
+        }
+
+        public static int PlaceOrder(string username ,int orderKey)
+        {
+            int retValue = 0;
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            using (SqlCommand cmd = new SqlCommand("USP_MANAGE_ORDERS", con))
+            {
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@Username", username);
+                cmd.Parameters.AddWithValue("@OrderKey", orderKey);
+
+
+                cmd.Parameters.AddWithValue("@Action", "PLACE");
+                SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
+                {
+                    Direction = ParameterDirection.Output
+                };
+                cmd.Parameters.Add(outputParam);
+                con.Open();
+                cmd.ExecuteNonQuery();
+                retValue = Convert.ToInt32(outputParam.Value);
+                if (retValue == 2)
+                {
+                    return retValue;
+
+                }
+                return -1; ;
+            }
+
         }
     }
 }

@@ -113,6 +113,7 @@
                             <span class="text-success">- ₹<asp:Label ID="lblDiscount" runat="server"></asp:Label></span>
                         </div>
 
+
                         <div class="d-flex justify-content-between mb-2">
                             <span>Delivery Charges</span>
                             <span class="text-success">Free</span>
@@ -126,7 +127,8 @@
                         </div>
 
                         <p class="text-success mt-2">
-                            You will save ₹<asp:Label ID="lblSavedAmount" runat="server"></asp:Label> on this order
+                            You will save ₹<asp:Label ID="lblSavedAmount" runat="server"></asp:Label>
+                            on this order
                         </p>
 
 
