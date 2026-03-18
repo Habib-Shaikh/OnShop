@@ -160,13 +160,13 @@
 
                                     <div class="col-md-2 text-end">
 
-                                        <asp:Button
-                                            ID="btnView"
-                                            runat="server"
-                                            Text="Action"
-                                            CssClass="view-btn"
-                                            CommandArgument='<%# Eval("OrderKey") %>'
-                                            OnClick="btnView_Click" />
+                                        <button type="button"
+                                            class="view-btn"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#updateStatusModal"
+                                            onclick="setOrderKey('<%# Eval("OrderKey") %>')">
+                                            Action
+                                        </button>
 
                                     </div>
 
@@ -183,6 +183,43 @@
             </asp:Repeater>
 
         </div>
+
+        <!-- Update Status Modal -->
+        <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="updateStatusLabel">Update Order Status</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="ddlStatus" class="form-label">Order Status</label>
+                            <asp:DropDownList ID="ddlStatus" runat="server" CssClass="form-select">
+                                
+                            </asp:DropDownList>
+                        </div>
+                        <div class="mb-3">
+                            <label for="txtNotes" class="form-label">Notes (Optional)</label>
+                            <asp:TextBox ID="txtNotes" runat="server" CssClass="form-control" Rows="3" TextMode="MultiLine" Placeholder="Add any notes about this order..."></asp:TextBox>
+                        </div>
+                        <asp:HiddenField ID="hdnOrderKey" runat="server" />
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <asp:Button ID="btnUpdateStatus" runat="server" Text="Update Status" CssClass="btn btn-primary" OnClick="btnUpdateStatus_Click" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function setOrderKey(orderKey) {
+                document.getElementById('<%= hdnOrderKey.ClientID %>').value = orderKey;
+                document.getElementById('<%= ddlStatus.ClientID %>').value = '';
+                document.getElementById('<%= txtNotes.ClientID %>').value = '';
+            }
+        </script>
     </form>
 </body>
 </html>
