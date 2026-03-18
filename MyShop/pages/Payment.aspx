@@ -128,6 +128,7 @@
 
             </div>
             <asp:HiddenField ID="hdfOrderKey" runat="server" />
+             <asp:HiddenField ID="hdfCartItemKeys" runat="server" />
 
             <!-- RIGHT SIDE SUMMARY -->
 

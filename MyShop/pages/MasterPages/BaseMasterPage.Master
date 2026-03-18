@@ -37,29 +37,34 @@
                 <!-- Navbar items -->
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav ms-auto">
-                        <% if (this.UserRole == "User") { %>
-                            <li class="nav-item">
-                                <a class="nav-link" href='<%= ResolveUrl("~/Pages/WishList.aspx") %>'>Wishlist</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href='<%= ResolveUrl("~/Pages/Cart.aspx") %>'>Cart</a>
-                            </li>
+                        <% if (this.UserRole == "User")
+                            { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href='<%= ResolveUrl("~/Pages/WishList.aspx") %>'>Wishlist</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href='<%= ResolveUrl("~/Pages/Cart.aspx") %>'>Cart</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href='<%= ResolveUrl("~/Pages/MyOrders.aspx") %>'>MyOrders</a>
+                        </li>
                         <% } %>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <%= this.IsLoggedIn ? this.Username : "Account" %>
                             </a>
                             <ul class="dropdown-menu">
-                                <% if (this.IsLoggedIn) { %>
-                                   <li><a class="dropdown-item" href='<%= ResolveUrl("~/Pages/Profile.aspx") %>'>Profile</a></li>
-                                    <li>
-                                        <asp:LinkButton ID="lnkLogout" runat="server" CssClass="dropdown-item" OnClick="lnkLogout_Click">Logout</asp:LinkButton>
-                                    </li>
-                                <% } else { %>
-                                    <li><a class="dropdown-item" href='<%= ResolveUrl("~/Pages/Login.aspx") %>'>Login</a></li>
+                                <% if (this.IsLoggedIn)
+                                    { %>
+                                <li><a class="dropdown-item" href='<%= ResolveUrl("~/Pages/Profile.aspx") %>'>Profile</a></li>
+                                <li>
+                                    <asp:LinkButton ID="lnkLogout" runat="server" CssClass="dropdown-item" OnClick="lnkLogout_Click">Logout</asp:LinkButton>
+                                </li>
+                                <% }
+                                    else
+                                    { %>
+                                <li><a class="dropdown-item" href='<%= ResolveUrl("~/Pages/Login.aspx") %>'>Login</a></li>
                                 <% } %>
-
-                             
                             </ul>
                         </li>
                     </ul>

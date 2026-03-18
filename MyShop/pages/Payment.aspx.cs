@@ -23,7 +23,7 @@ namespace MyShop.pages
 
             if (!IsPostBack)
             {
-                
+
 
                 BindOrderSummary();
             }
@@ -33,7 +33,7 @@ namespace MyShop.pages
         {
 
             objProductOrder = ManageOrderDetails.OrderSummary(username);
-      
+
             lblMRP.Text = objProductOrder.TotalMRPAmount.ToString();
             lblPlatformFee.Text = objProductOrder.PlatFormFee.ToString();
             lblHandlingFee.Text = objProductOrder.HandlingFee.ToString();
@@ -41,26 +41,28 @@ namespace MyShop.pages
             lblTotalAmount.Text = objProductOrder.TotalAmount.ToString();
 
             hdfOrderKey.Value = objProductOrder.OrderKey.ToString();
+            hdfCartItemKeys.Value = objProductOrder.CartItemKeys.ToString();
 
         }
 
         protected void btnPlaceOrder_Click(object sender, EventArgs e)
         {
+
+
+
             int orderKey = Convert.ToInt32(hdfOrderKey.Value);
-            int retVal = ManageProductDetails.PlaceOrder(username, orderKey);
-            if (retVal == 2) {
+            string cartItemKeys = hdfCartItemKeys.Value;
+            int retVal = ManageProductDetails.PlaceOrder(username, orderKey, cartItemKeys);
+            if (retVal == 2)
+            {
                 Response.Redirect("PlacedOrder.aspx");
-
-
-            } 
-            else {
+            }
+            else
+            {
                 ScriptManager.RegisterStartupScript(this, this.GetType(), "msg", "Something Went Wrong ", true);
 
             }
 
-
-
         }
-
     }
-}   
+}

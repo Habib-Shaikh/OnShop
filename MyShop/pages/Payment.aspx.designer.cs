@@ -33,6 +33,15 @@ namespace MyShop.pages
         protected global::System.Web.UI.WebControls.HiddenField hdfOrderKey;
 
         /// <summary>
+        /// hdfCartItemKeys control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.HiddenField hdfCartItemKeys;
+
+        /// <summary>
         /// lblMRP control.
         /// </summary>
         /// <remarks>

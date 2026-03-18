@@ -15,6 +15,7 @@ namespace MyShop.pages
     {
         #region "Declaration"
         public string username = string.Empty;
+        List<int> lstCartItemKey = new List<int>();
         #endregion
         protected void Page_Load(object sender, EventArgs e)
         {
@@ -77,6 +78,7 @@ namespace MyShop.pages
                     lstCartProducts.Add(new Product
                     {
                         ProductKey = row.Field<int>("ProductKey"),
+                        CartItemKey = row.Field<int>("CartItemKey"),
                         ProductName = row.Field<string>("ProductName"),
                         Price = row.Field<decimal>("Price"),
                         ImageURl = row.Field<string>("ImageURl"),
@@ -87,6 +89,9 @@ namespace MyShop.pages
                 });
 
 
+                // Save Product Keys
+                lstCartItemKey = lstCartProducts.Select(x => x.CartItemKey).ToList();
+                ViewState["CartItemKey"] = lstCartItemKey;
 
                 rptCartProducts.DataSource = lstCartProducts;
                 rptCartProducts.DataBind();
@@ -152,17 +157,33 @@ namespace MyShop.pages
         }
         protected void btnContinue_Click(object sender, EventArgs e)
         {
-            // Redirect to the checkout page
-            lblTotalMRP.Text = lblTotalMRP.Text.Replace("₹", "").Trim();
-            lblTotalAmount.Text = lblTotalAmount.Text.Replace("₹", "").Trim();
-            lblPlatformFee.Text = lblPlatformFee.Text.Replace("₹", "").Trim();
-            lblHandlingFee.Text = lblHandlingFee.Text.Replace("₹", "").Trim();
 
-            int retVal = ManageProductDetails.PlaceOrderForCheckOut(username, Convert.ToDecimal(lblTotalMRP.Text),  Convert.ToDecimal(lblTotalAmount.Text), Convert.ToDecimal(lblPlatformFee.Text), Convert.ToDecimal(lblHandlingFee.Text));
-            if (retVal == 1) {
+            List<int> lstCartItemKey = ViewState["CartItemKey"] as List<int>;
+
+            if (lstCartItemKey != null)
+            {
+                var data = lstCartItemKey;
+                int[] arr = data.ToArray();
+                string cartItemKeys = string.Join(",", arr);
+
+
                 // Redirect to the checkout page
-                Response.Redirect("Payment.aspx");
+                lblTotalMRP.Text = lblTotalMRP.Text.Replace("₹", "").Trim();
+                lblTotalAmount.Text = lblTotalAmount.Text.Replace("₹", "").Trim();
+                lblPlatformFee.Text = lblPlatformFee.Text.Replace("₹", "").Trim();
+                lblHandlingFee.Text = lblHandlingFee.Text.Replace("₹", "").Trim();
+
+                int retVal = ManageProductDetails.PlaceOrderForCheckOut(username, Convert.ToDecimal(lblTotalMRP.Text), Convert.ToDecimal(lblTotalAmount.Text), Convert.ToDecimal(lblPlatformFee.Text), Convert.ToDecimal(lblHandlingFee.Text), cartItemKeys);
+                if (retVal == 1)
+                {
+                    // Redirect to the checkout page
+                    Response.Redirect("Payment.aspx");
+                }
             }
+
+
+
+
 
         }
     }

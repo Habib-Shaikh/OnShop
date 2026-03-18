@@ -8,6 +8,8 @@ namespace MyShop.Models
     public class Product
     {
         public int ProductKey { get; set; }
+
+        public int CartItemKey { get; set; }
         public string ProductName { get; set; }
         public string ProductDescription { get; set; }
         public decimal Price { get; set; }
@@ -26,7 +28,6 @@ namespace MyShop.Models
         public DateTime CreatedOn { get; set; }
 
         public int WishListKey { get; set; }
-
         public DateTime AddedCartFrom { get; set; }
 
     }

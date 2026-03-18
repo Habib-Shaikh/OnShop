@@ -35,6 +35,7 @@ namespace MyShop.DAL
                         objProductOrder.PlatFormFee = Convert.ToDecimal(dr["ORD_PLATFORM_FEE"]);
                         objProductOrder.HandlingFee = Convert.ToDecimal(dr["ORD_HANDLING_FEE"]);
                         objProductOrder.DiscountedAmount = Convert.ToDecimal(dr["ORD_DISCOUNTED_AMT"]);
+                        objProductOrder.CartItemKeys = dr["ORD_Cart_ItemKeys"].ToString();
 
                         //decimal total =
                         //    Convert.ToDecimal(dr["ORD_TOTAL_AMOUNT"])
@@ -47,6 +48,32 @@ namespace MyShop.DAL
                 }
             }
             return objProductOrder;
+        }
+
+
+        public static DataSet FetchOrderData(string username)
+        {
+            DataSet ds = new DataSet();
+            try
+            {
+                using (SqlConnection con = new SqlConnection(_dbConnection))
+                {
+                    using (SqlCommand cmd = new SqlCommand("USP_FETCH_ORDERS", con))
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@Username", username);
+                        using (SqlDataAdapter da = new SqlDataAdapter(cmd))
+                        {
+                            da.Fill(ds);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+            return ds;
         }
     }
 }

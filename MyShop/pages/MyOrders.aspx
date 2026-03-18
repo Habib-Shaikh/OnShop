@@ -1,7 +1,172 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/pages/MasterPages/BaseMasterPage.Master" AutoEventWireup="true" CodeBehind="MyOrders.aspx.cs" Inherits="MyShop.pages.MyOrders" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
+
+    <style>
+        .myorders-container {
+            padding: 30px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .order-id {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .order-date {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .product-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .product-name {
+            font-weight: 600;
+        }
+
+        .order-price {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-delivered {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .view-btn {
+            background: #007bff;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 5px;
+            border: none;
+        }
+
+            .view-btn:hover {
+                background: #0056b3;
+                color: white;
+            }
+    </style>
+
 </asp:Content>
+
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
 
-    <h1>My Orders</h1>
+    <div class="container myorders-container">
+
+        <h2 class="mb-4">My Orders</h2>
+
+        <asp:Repeater ID="rptOrders" runat="server" OnItemDataBound="rptOrders_ItemDataBound">
+
+            <ItemTemplate>
+
+                <!-- ORDER CARD -->
+
+                <div class="order-card">
+
+                    <div class="order-header d-flex justify-content-between">
+
+                        <div>
+
+                            <span class="order-id">Order ID : <%# Eval("TrackingNumber") %>
+                            </span>
+                            <br />
+
+                            <span class="order-date">Placed on :
+                                <%# Convert.ToDateTime(Eval("PlacedOn")).ToString("dd MMM yyyy") %>
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <span class="status status-delivered"> <%# Eval("Status") %>
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <asp:Repeater ID="rptProducts" runat="server">
+
+                        <ItemTemplate>
+
+                            <div class="row align-items-center">
+
+                                <div class="col-md-2">
+                                    <img src='<%# ResolveUrl(Eval("ImageUrl").ToString()) %>' class="product-img" />
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="product-name">
+                                        Product Key : <%# Eval("ProductKey") %>
+                                    </div>
+
+                                    <div class="text-muted">
+                                        Qty : <%# Eval("Quantity") %>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="order-price">
+                                        ₹ <%# Eval("ProductPrice") %>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 text-end">
+
+                                    <asp:Button
+                                        ID="btnView"
+                                        runat="server"
+                                        Text="Download"
+                                        CssClass="view-btn"
+                                        CommandArgument='<%# Eval("OrderKey") %>'
+                                        OnClick="btnView_Click" />
+
+                                </div>
+
+                            </div>
+
+                        </ItemTemplate>
+
+                    </asp:Repeater>
+
+                </div>
+
+            </ItemTemplate>
+
+        </asp:Repeater>
+
+    </div>
+
 </asp:Content>

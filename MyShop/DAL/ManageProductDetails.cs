@@ -512,7 +512,7 @@ namespace MyShop.DAL
             }
         }
 
-        public static int PlaceOrderForCheckOut(string username, decimal totalMRPPrice, decimal totalOrderPrice, decimal platformFee, decimal handlingFee)
+        public static int PlaceOrderForCheckOut(string username, decimal totalMRPPrice, decimal totalOrderPrice, decimal platformFee, decimal handlingFee, string cartItemKeys)
         {
             int retValue = 0;
             using (SqlConnection con = new SqlConnection(_dbConnection))
@@ -524,6 +524,7 @@ namespace MyShop.DAL
                 cmd.Parameters.AddWithValue("@TotalPrice", totalOrderPrice);
                 cmd.Parameters.AddWithValue("@PlatFormFee", platformFee);
                 cmd.Parameters.AddWithValue("@HandlingFee", handlingFee);
+                cmd.Parameters.AddWithValue("@CartItemKeys", cartItemKeys);
 
                 cmd.Parameters.AddWithValue("@Action", "CHECKOUT");
                 SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
@@ -543,7 +544,7 @@ namespace MyShop.DAL
       
         }
 
-        public static int PlaceOrder(string username ,int orderKey)
+        public static int PlaceOrder(string username ,int orderKey, string cartItemKeys)
         {
             int retValue = 0;
             using (SqlConnection con = new SqlConnection(_dbConnection))
@@ -552,7 +553,7 @@ namespace MyShop.DAL
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.Parameters.AddWithValue("@Username", username);
                 cmd.Parameters.AddWithValue("@OrderKey", orderKey);
-
+                cmd.Parameters.AddWithValue("@CartItemKeys", cartItemKeys);
 
                 cmd.Parameters.AddWithValue("@Action", "PLACE");
                 SqlParameter outputParam = new SqlParameter("@RET_VAL", SqlDbType.Int)
