@@ -150,7 +150,7 @@
                                         runat="server"
                                         Text="Download"
                                         CssClass="view-btn"
-                                        CommandArgument='<%# Eval("OrderKey") %>'
+                                        CommandArgument='<%# Eval("OrderKey") + "|" + Eval("ProductKey") +"|" + Eval("UserKey") %>'
                                         OnClick="btnView_Click" />
 
                                 </div>

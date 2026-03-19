@@ -378,6 +378,56 @@ namespace MyShop.DAL
             return list;
         }
 
+        public static List<Profile> GetUserDetails(int userKey)
+        {
+            List<Profile> list = new List<Profile>();
+
+            using (SqlConnection con = new SqlConnection(_dbConnection))
+            {
+                using (SqlCommand cmd = new SqlCommand("USP_FETCH_USER_DETAILS", con))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@UserKey", userKey);
+
+                    con.Open();
+
+                    using (SqlDataReader dr = cmd.ExecuteReader())
+                    {
+                        while (dr.Read())
+                        {
+                            Profile profile = new Profile
+                            {
+                                UserKey = Convert.ToInt32(dr["UserKey"]),
+                                Username = dr["Username"].ToString(),
+                                EmailId = dr["EmailId"].ToString(),
+
+                                FirstName = dr["FirstName"].ToString(),
+                                MiddleName = dr["MiddleName"].ToString(),
+                                LastName = dr["LastName"].ToString(),
+                                ContactNo = dr["ContactNo"].ToString(),
+                                UserImage = dr["UserImage"].ToString(),
+
+                                LocationKey = dr["LocationKey"] == DBNull.Value
+                                                ? (int?)null
+                                                : Convert.ToInt32(dr["LocationKey"]),
+
+                                Address1 = dr["Address1"].ToString(),
+                                Address2 = dr["Address2"].ToString(),
+                                City = dr["City"].ToString(),
+                                State = dr["State"].ToString(),
+                                Pincode = dr["Pincode"].ToString(),
+                                Country = dr["Country"].ToString()
+                            };
+
+                            list.Add(profile);
+                        }
+                    }
+                }
+            }
+
+            return list;
+        }
+
         public static int UpdateUserData(Models.Profile objProfile)
         {
             using (SqlConnection con = new SqlConnection(_dbConnection))
