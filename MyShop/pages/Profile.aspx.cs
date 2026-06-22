@@ -22,6 +22,10 @@ namespace MyShop.pages
         #endregion
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (Session["UserName"] == null)
+            {
+                Response.Redirect("Login.aspx");
+            }
             username = SessionManager.Username;
             if (!IsPostBack)
             {
