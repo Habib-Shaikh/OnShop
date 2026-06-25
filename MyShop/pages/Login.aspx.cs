@@ -176,7 +176,7 @@ namespace MyShop.Pages
 
                     using (SmtpClient smtp = new SmtpClient("smtp.gmail.com", 587))
                     {
-                        smtp.Credentials = new NetworkCredential("nadeemmi313@gmail.com", "cajhhydvzgwngots"); // App password
+                        smtp.Credentials = new NetworkCredential("//Email", "//App-Password"); // App password
 
                         smtp.EnableSsl = true;
                         smtp.Send(mail);
